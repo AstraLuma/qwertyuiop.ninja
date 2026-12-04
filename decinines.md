@@ -4,14 +4,21 @@ title: Decinine Calculator
 ---
 This converts uptime between percent/ratio and decinines.
 
+<fieldset class="decinines">
 <style>
-formset.decinines {
-    display: grid;
-    padding: 1em;
-    gap: 0.5em;
-    border: groove var(--palette-last);
-    border-radius: 1em;
-    grid-template: "label-ratio label-nines" "input-ratio input-nines" "error-ratio error-nines";
+@scope {
+    :scope {
+        display: grid;
+        padding: 1em;
+        gap: 0.5em;
+        border: solid var(--palette-last);
+        border-radius: 1em;
+        grid-template: "label-ratio label-nines" "input-ratio input-nines" "error-ratio error-nines" "downtime downtime";
+    }
+
+    legend > h2 {
+        margin: 0;
+    }
 
     label[for=input-ratio] {
         grid-area: label-ratio;
@@ -19,6 +26,7 @@ formset.decinines {
     label[for=input-nines] {
         grid-area: label-nines;
     }
+
     input#input-ratio {
         grid-area: input-ratio;
     }
@@ -28,6 +36,7 @@ formset.decinines {
     input {
         min-width: 5ex;
     }
+
     #error-ratio {
         grid-area: error-ratio;
     }
@@ -37,20 +46,30 @@ formset.decinines {
     #error-ratio, #error-nines {
         color: red;
     }
+
+    #downtime {
+        grid-area: downtime;
+    }
 }
 </style>
 
-<formset class="decinines">
-    <label for="input-ratio">Uptime ratio (0&ndash;1)</label>
-    <input id="input-ratio" placeholder="0.993">
-    <div id="error-ratio"></div>
-    <label for="input-nines">Decinines</label>
-    <input id="input-nines" placeholder="21.5" onchange="nines2ratio">
-    <div id="error-nines"></div>
-</formset>
+<legend><h2>Uptime Converter</h2></legend>
+<label for="input-ratio">Uptime ratio (0&ndash;1)</label>
+<input id="input-ratio" placeholder="0.993">
+<div id="error-ratio"></div>
+<label for="input-nines">Decinines</label>
+<input id="input-nines" placeholder="21.5">
+<div id="error-nines"></div>
+<div id="downtime">
+    <div><span id="downthou"></span> errors per thousand requests</div>
+    <div>Annual Downtime: <span id="downyear"></span></div>
+    <div>Monthly Downtime: <span id="downmonth"></span></div>
+    <div>Weekly Downtime: <span id="downweek"></span></div>
+    <div>Daily Downtime: <span id="downday"></span></div>
+    <div>(Assuming up/down is meassured as entirely up or entirely down.)</div>
+</div>
 
 <script async defer>
-
 const input_ratio = document.getElementById("input-ratio");
 const input_nines = document.getElementById("input-nines");
 const error_ratio = document.getElementById("error-ratio");
@@ -95,6 +114,7 @@ input_ratio.addEventListener("input", () => {
         const decinines = -10 * Math.log10(1 - ratio);
         // -2 because two of the sigfigs will always be before the decimal
         input_nines.value = decinines.toFixed(Math.max(sigfigs - 2, 1));
+        calc_downtime(ratio);
 
         // The else
         error_ratio.innerText = "";
@@ -116,6 +136,7 @@ input_nines.addEventListener("input", () => {
         const ratio = 1 - Math.pow(10, decinines / -10);
         // I feel like this should be extended if the input has a decimal
         input_ratio.value = ratio.toFixed(Math.ceil(decinines / 10) + 1);
+        calc_downtime(ratio);
 
         // The else
         error_ratio.innerText = "";
@@ -125,7 +146,39 @@ input_nines.addEventListener("input", () => {
         error_nines.innerText = error;
     }
 }, {passive: true});
+
+function calc_downtime(ratio) {
+    if (window.Temporal !== undefined) {
+        // NOTE: Must only use seconds, minutes, hours, and days. The rest are
+        // "calendar units" and must be calculated relative to a date.
+        function _calc_interval(ratio, base) {
+            const total_secs = base.total("seconds");
+            const secs = ratio * total_secs;
+            return Temporal.Duration.from({seconds: Math.round(secs)}).round({
+                largestUnit:"days",
+                smallestUnit:"seconds"
+            });
+        }
+        const downratio = 1 - ratio;
+        document.getElementById("downthou").innerText = Math.round(downratio * 1000);
+        document.getElementById("downyear").innerText = _calc_interval(
+            downratio, Temporal.Duration.from({days: 365})
+        ).toLocaleString();
+        document.getElementById("downmonth").innerText = _calc_interval(
+            downratio, Temporal.Duration.from({days: 30})
+        ).toLocaleString();
+        document.getElementById("downweek").innerText = _calc_interval(
+            downratio, Temporal.Duration.from({days: 7})
+        ).toLocaleString();
+        document.getElementById("downday").innerText = _calc_interval(
+            downratio, Temporal.Duration.from({days: 1})
+        ).toLocaleString();
+    }
+}
 </script>
+
+</fieldset>
+
 
 ## What are nines?
 
