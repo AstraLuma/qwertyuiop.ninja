@@ -7,6 +7,15 @@ $palette_bebe: #654F41;
 $palette_drop: #F3E1CD;
 $palette_soft: #F9D3BE;
 
+/* For some reason, SCSS isn't doing these variables, so I have to copy them */
+:root {
+    --palette-last: #FFCCC3;
+    --palette-cream: #FFF6D6;
+    --palette-bebe: #654F41;
+    --palette-drop: #F3E1CD;
+    --palette-soft: #F9D3BE;
+}
+
 $background: $palette_cream;
 $box-background: $palette_bebe;
 $box-text: $palette_drop;
