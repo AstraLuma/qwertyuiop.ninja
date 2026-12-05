@@ -55,10 +55,10 @@ This converts uptime between percent/ratio and decinines.
 
 <legend><h2>Uptime Converter</h2></legend>
 <label for="input-ratio">Uptime ratio (0&ndash;1)</label>
-<input id="input-ratio" placeholder="0.993">
+<input id="input-ratio" placeholder="0.993" inputmode=decimal>
 <div id="error-ratio"></div>
 <label for="input-nines">Decinines</label>
-<input id="input-nines" placeholder="21.5">
+<input id="input-nines" placeholder="21.5" inputmode=decimal>
 <div id="error-nines"></div>
 <div id="downtime">
     <div><span id="downthou"></span> errors per thousand requests</div>
@@ -69,7 +69,7 @@ This converts uptime between percent/ratio and decinines.
     <div>(Assuming up/down is meassured as entirely up or entirely down.)</div>
 </div>
 
-<script async defer>
+<script>
 const input_ratio = document.getElementById("input-ratio");
 const input_nines = document.getElementById("input-nines");
 const error_ratio = document.getElementById("error-ratio");
