@@ -9,6 +9,7 @@ So you wanna make the jump to Codeberg, but aren't happy with their CI? Here's h
 
 <!--more-->
 
+**WARNING**: The method described in this post is likely to be insecure, with jobs being able to inspect other running jobs. Even setting aside the fundamental security of containers (they're not), jobs can probably read other job's secrets. I strongly recommend instead running separate daemons for the jobs themselves and the jobs to use, and preferably give each job its own daemon.
 
 ## Why
 
